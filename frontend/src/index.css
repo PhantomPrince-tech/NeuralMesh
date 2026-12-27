@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #050811;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 20% 0%, rgba(139, 92, 246, 0.10), transparent 60%),
+      radial-gradient(ellipse 70% 40% at 85% 0%, rgba(34, 211, 238, 0.08), transparent 55%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080e1c;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1b2b4b;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2b4270;
+  }
+}
+
+.panel {
+  @apply bg-navy-900/90 border border-slate-800/80 rounded-xl shadow-lg shadow-black/25;
+}
+
+.badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium tracking-wide;
+}

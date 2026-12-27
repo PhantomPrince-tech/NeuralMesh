@@ -1,0 +1,121 @@
+id,category,expected_sentiment,text
+1,cloud,POSITIVE,The new deployment pipeline cut our release time in half with zero downtime.
+2,cloud,NEGATIVE,Our production cluster went down twice this week because of memory leaks in the proxy.
+3,product,POSITIVE,This laptop handles heavy compilation workloads effortlessly and stays remarkably quiet.
+4,product,NEGATIVE,The battery drains completely in under two hours even with screen brightness set low.
+5,service,POSITIVE,Customer support resolved my billing issue within five minutes on the very first call.
+6,service,NEGATIVE,I waited on hold for forty minutes only to be disconnected without an explanation.
+7,ai,POSITIVE,Running quantized ONNX models locally on CPU gives us impressive latency without cloud fees.
+8,ai,NEGATIVE,The inference server keeps timing out whenever more than three users send requests together.
+9,software,POSITIVE,The updated dashboard makes monitoring worker health and queue depth effortless.
+10,software,NEGATIVE,The latest patch broke CSV export and wiped out all saved filter preferences.
+11,ecommerce,POSITIVE,Shipping was lightning fast and the packaging kept the fragile monitor completely safe.
+12,ecommerce,NEGATIVE,The package arrived a week late and the box was crushed with missing accessories.
+13,developer,POSITIVE,Documentation is crystal clear with working examples that ran cleanly on the first try.
+14,developer,NEGATIVE,Half the setup instructions are outdated and point to deprecated configuration flags.
+15,hardware,POSITIVE,The mechanical keyboard feels crisp and solid with zero wobble on any keycap.
+16,hardware,NEGATIVE,Two keys started double-typing after only ten days of normal office use.
+17,media,POSITIVE,An outstanding documentary that explains distributed systems in a deeply engaging way.
+18,media,NEGATIVE,The plot drags endlessly and the audio mix makes dialogue nearly impossible to hear.
+19,food,POSITIVE,Fresh ingredients, generous portions, and genuinely attentive service made dinner wonderful.
+20,food,NEGATIVE,The soup arrived lukewarm and the order was missing two items we paid for.
+21,cloud,POSITIVE,Automatic failover reassigned every interrupted task to healthy nodes seamlessly.
+22,cloud,NEGATIVE,Heartbeat monitoring failed to detect the dead worker until the entire batch stalled.
+23,product,POSITIVE,Build quality exceeds expectations and the matte finish resists fingerprints beautifully.
+24,product,NEGATIVE,The plastic hinge cracked during regular opening within the first month.
+25,service,POSITIVE,Onboarding was smooth and the engineer walked us through every security setting patiently.
+26,service,NEGATIVE,No one responded to our critical outage ticket for over fourteen hours.
+27,ai,POSITIVE,Batch sentiment classification achieved remarkable accuracy on our customer feedback archive.
+28,ai,NEGATIVE,Confidence scores looked erratic and the model misclassified obvious complaints as praise.
+29,software,POSITIVE,Zero external database dependencies made local testing and deployment wonderfully simple.
+30,software,NEGATIVE,Startup scripts fail silently when folder paths contain spaces on Windows.
+31,ecommerce,POSITIVE,Returns were effortless and the refund appeared back on my card the next morning.
+32,ecommerce,NEGATIVE,They charged a steep restocking fee even though they shipped the wrong color.
+33,developer,POSITIVE,Automated pytest integration tests caught a subtle race condition before our demo.
+34,developer,NEGATIVE,Flaky networking tests fail unpredictably every time we run the suite on CI.
+35,hardware,POSITIVE,Color calibration out of the box was spot-on for both design work and coding.
+36,hardware,NEGATIVE,Severe backlight bleed along the bottom edge ruins dark-mode readability.
+37,media,POSITIVE,Brilliant pacing and thoughtful cinematography elevate every single scene.
+38,media,NEGATIVE,Predictable twist and wooden performances made it tough to finish watching.
+39,food,POSITIVE,The sourdough crust was perfectly blistered and the espresso was rich and balanced.
+40,food,NEGATIVE,Overpriced menu items paired with tiny portions left everyone disappointed.
+41,cloud,POSITIVE,Resource-aware scheduling kept CPU utilization balanced across all three local nodes.
+42,cloud,NEGATIVE,Unbounded thread oversubscription caused severe contention and cut throughput in half.
+43,product,POSITIVE,Seamless Wi-Fi setup connected our second laptop to the cluster in under a minute.
+44,product,NEGATIVE,Bluetooth keeps dropping out every few minutes during video conferences.
+45,service,POSITIVE,Transparent status updates during maintenance earned our entire team's trust.
+46,service,NEGATIVE,Billing auto-renewed at double the agreed rate with zero prior email notice.
+47,ai,POSITIVE,Warming up the inference session eliminated cold-start spikes from our benchmarks.
+48,ai,NEGATIVE,Without model caching, every worker wasted minutes redownloading weights on restart.
+49,software,POSITIVE,WebSocket live updates feel instant and never freeze the browser UI.
+50,software,NEGATIVE,The dashboard displays stale metrics until you manually refresh the whole page.
+51,ecommerce,POSITIVE,Great value for the price and the warranty coverage is clearly explained.
+52,ecommerce,NEGATIVE,Product photos were misleading and the material feels cheap and flimsy.
+53,developer,POSITIVE,Clean modular architecture made adding a second scheduling algorithm straightforward.
+54,developer,NEGATIVE,Tightly coupled spaghetti code makes even a small bug fix terrifying.
+55,hardware,POSITIVE,Silent cooling fan keeps temperatures below 60 degrees under sustained CPU load.
+56,hardware,NEGATIVE,Coil whine gets painfully loud whenever the processor boosts under load.
+57,media,POSITIVE,Insightful engineering postmortem with honest numbers and reproducible charts.
+58,media,NEGATIVE,Clickbait headline overpromised breakthroughs that never appeared in the article.
+59,food,POSITIVE,Warm hospitality and aromatic spices made this our new favorite neighborhood spot.
+60,food,NEGATIVE,Tables were sticky, music was deafening, and service felt completely rushed.
+61,cloud,POSITIVE,SQLite WAL mode persisted thousands of task updates reliably without lock errors.
+62,cloud,NEGATIVE,Duplicate result submissions corrupted the final summary report totals.
+63,product,POSITIVE,Lightweight design slips right into my backpack without weighing down my commute.
+64,product,NEGATIVE,The proprietary charger broke quickly and replacements are way too expensive.
+65,service,POSITIVE,They proactively flagged unusual traffic and helped us tighten firewall tokens.
+66,service,NEGATIVE,Live chat kept looping automated replies instead of connecting me to a human.
+67,ai,POSITIVE,Honest benchmarking revealed exactly when multi-worker overhead outweighs speedup.
+68,ai,NEGATIVE,Fabricated demo metrics undermined credibility as soon as anyone checked the logs.
+69,software,POSITIVE,Dark theme contrast is crisp and easy to read during late-night debugging sessions.
+70,software,NEGATIVE,Cluttered layout with distracting animations slows down older laptops noticeably.
+71,ecommerce,POSITIVE,Tracking notifications updated accurately at every step from warehouse to doorstep.
+72,ecommerce,NEGATIVE,Tracking claimed it was delivered yesterday but nothing ever showed up.
+73,developer,POSITIVE,One-click startup launched the coordinator, dashboard, and all workers cleanly.
+74,developer,NEGATIVE,Stopping the demo killed unrelated Python processes running on my workstation.
+75,hardware,POSITIVE,Fast NVMe storage makes project builds and large CSV imports nearly instantaneous.
+76,hardware,NEGATIVE,The USB hub disconnects external drives whenever all ports are occupied.
+77,media,POSITIVE,Crisp tutorial video that gets straight to the point without fluff or filler.
+78,media,NEGATIVE,Audio is out of sync by two seconds and half the screen text is unreadable.
+79,food,POSITIVE,Seasonal tasting menu delivered creative flavors and impeccable presentation.
+80,food,NEGATIVE,Burnt coffee and stale pastries made for a frustrating start to the morning.
+81,cloud,POSITIVE,Strict localhost defaults and optional LAN tokens strike the right security balance.
+82,cloud,NEGATIVE,Exposing an unauthenticated coordinator endpoint on public Wi-Fi is reckless.
+83,product,POSITIVE,Intuitive controls let new team members run batch analysis with zero training.
+84,product,NEGATIVE,Confusing error messages leave users guessing which dependency failed to install.
+85,service,POSITIVE,Fast turnaround on our feature request made a huge difference for launch week.
+86,service,NEGATIVE,They closed my bug report as resolved without actually shipping any fix.
+87,ai,POSITIVE,DistilBERT quantized to INT8 runs smoothly across modest consumer laptops.
+88,ai,NEGATIVE,Requiring expensive GPU clusters makes simple text classification needlessly costly.
+89,software,POSITIVE,Downloadable CSV reports include confidence scores, worker IDs, and latencies.
+90,software,NEGATIVE,Exported spreadsheets opened with broken encoding and mangled punctuation.
+91,ecommerce,POSITIVE,Helpful comparison specs made choosing the right model quick and stress-free.
+92,ecommerce,NEGATIVE,Checkout crashed three times before finally double-charging my debit card.
+93,developer,POSITIVE,Idempotent task IDs guarantee every record appears exactly once in the output.
+94,developer,NEGATIVE,Retry storms overloaded the server immediately after a brief network blip.
+95,hardware,POSITIVE,Generous RAM headroom keeps three worker processes responsive simultaneously.
+96,hardware,NEGATIVE,Constant thermal throttling ruins performance during prolonged batch runs.
+97,media,POSITIVE,A genuinely inspiring open-source project built with clarity and engineering rigor.
+98,media,NEGATIVE,Abandoned repository with hundreds of unanswered issues and broken links.
+99,food,POSITIVE,Homemade pasta cooked perfectly al dente with a bright, garlicky tomato sauce.
+100,food,NEGATIVE,Cold fries and soggy bread completely spoiled what looked like a great meal.
+101,cloud,POSITIVE,Graceful shutdown flushed every pending state transition cleanly to disk.
+102,cloud,NEGATIVE,Force-quitting left orphaned lock files that prevented the server from restarting.
+103,product,POSITIVE,Solid aluminum chassis feels premium and dissipates heat quietly.
+104,product,NEGATIVE,The screen flickers noticeably at medium brightness settings.
+105,service,POSITIVE,Clear migration guide saved our team hours of guesswork during the upgrade.
+106,service,NEGATIVE,Hidden usage fees appeared unexpectedly on the very first monthly invoice.
+107,ai,POSITIVE,Real-time throughput metrics respond immediately as new workers join the mesh.
+108,ai,NEGATIVE,Memory usage ballooned endlessly because sessions were recreated per request.
+109,software,POSITIVE,Clean typography and subtle accents make complex topologies easy to scan.
+110,software,NEGATIVE,Broken mobile responsiveness cuts off half the buttons on smaller screens.
+111,ecommerce,POSITIVE,Eco-friendly minimalist packaging protected everything with zero wasted plastic.
+112,ecommerce,NEGATIVE,Missing confirmation email left me unsure whether the order even went through.
+113,developer,POSITIVE,Type-checked Pydantic schemas caught malformed payloads right at the API edge.
+114,developer,NEGATIVE,Silent exception handlers swallowed the real traceback and wasted hours debugging.
+115,hardware,POSITIVE,Crystal clear webcam and dual microphones sound fantastic in team standups.
+116,hardware,NEGATIVE,Trackpad freezes intermittently whenever the laptop rests on an uneven surface.
+117,media,POSITIVE,Thoughtful critique backed by transparent benchmarks and clear methodology.
+118,media,NEGATIVE,Overhyped launch trailer set expectations the finished product never met.
+119,food,POSITIVE,Generous brunch spread with freshly squeezed juice and warm cinnamon rolls.
+120,food,NEGATIVE,Waitstaff forgot our reservation completely and left us standing outside.

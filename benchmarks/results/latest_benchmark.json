@@ -1,0 +1,83 @@
+{
+  "created_at": 1798382528.990001,
+  "dataset_name": "sentiment_samples.csv",
+  "dataset_size": 120,
+  "model_name": "Xenova/distilbert-base-uncased-finetuned-sst-2-english (INT8 ONNX)",
+  "environment": {
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "python": "3.14.6",
+    "logical_cores": 8,
+    "physical_cores": 4,
+    "total_ram_gb": 7.74,
+    "ort_threads_per_worker": 1,
+    "shared_physical_cpu": true,
+    "note": "All worker processes ran on the same physical machine (4 physical / 8 logical cores). Multi-worker speedups reflect CPU parallelism minus localhost HTTP/IPC overhead."
+  },
+  "results": [
+    {
+      "label": "1 Worker \u2014 Round Robin",
+      "workers": 1,
+      "algorithm": "round_robin",
+      "ort_threads_per_worker": 1,
+      "dataset_size": 120,
+      "total_time_s": 2.328,
+      "throughput_tps": 51.55,
+      "avg_latency_ms": 9.29,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w1": 120
+      },
+      "speedup_ratio": 1.0
+    },
+    {
+      "label": "1 Worker \u2014 Resource Aware",
+      "workers": 1,
+      "algorithm": "resource_aware",
+      "ort_threads_per_worker": 1,
+      "dataset_size": 120,
+      "total_time_s": 2.539,
+      "throughput_tps": 47.25,
+      "avg_latency_ms": 10.2,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w1": 120
+      },
+      "speedup_ratio": 0.917
+    },
+    {
+      "label": "3 Workers \u2014 Round Robin",
+      "workers": 3,
+      "algorithm": "round_robin",
+      "ort_threads_per_worker": 1,
+      "dataset_size": 120,
+      "total_time_s": 1.824,
+      "throughput_tps": 65.79,
+      "avg_latency_ms": 16.38,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w2": 39,
+        "bench-w3": 39,
+        "bench-w1": 42
+      },
+      "speedup_ratio": 1.276
+    },
+    {
+      "label": "3 Workers \u2014 Resource Aware",
+      "workers": 3,
+      "algorithm": "resource_aware",
+      "ort_threads_per_worker": 1,
+      "dataset_size": 120,
+      "total_time_s": 1.765,
+      "throughput_tps": 67.97,
+      "avg_latency_ms": 16.24,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w3": 40,
+        "bench-w1": 40,
+        "bench-w2": 40
+      },
+      "speedup_ratio": 1.319
+    }
+  ]
+}
