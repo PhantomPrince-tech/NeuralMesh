@@ -159,6 +159,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def get_state() -> dict[str, Any]:
         return coordinator.get_snapshot()
 
+    @app.get("/api/metrics/history")
+    def get_metrics_history(range_seconds: int = Query(default=300, ge=10, le=3600)) -> dict[str, Any]:
+        return {
+            "range_seconds": range_seconds,
+            "points": coordinator.get_metrics_history(range_seconds=range_seconds),
+        }
+
     @app.get("/api/workers")
     def get_workers() -> dict[str, Any]:
         return {"workers": coordinator.list_workers_enriched()}
@@ -421,8 +428,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return saved
 
     @app.post("/api/benchmarks/run")
-    async def run_live_benchmark(dataset_size: int = Query(default=30, ge=10, le=120)) -> dict[str, Any]:
-        """Run a real distributed benchmark against currently connected online workers."""
+    async def run_live_benchmark(
+        dataset_size: int = Query(default=30, ge=10, le=120),
+        trials: int = Query(default=1, ge=1, le=3),
+    ) -> dict[str, Any]:
+        """Run a real sequential benchmark comparing Round-Robin and Resource-Aware scheduling."""
         online = [w for w in coordinator.list_workers_enriched() if w["status"] == "online"]
         if not online:
             raise HTTPException(
@@ -447,41 +457,80 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         results: list[dict[str, Any]] = []
         baseline_time: Optional[float] = None
 
-        # Warm up with a small 2-task job
-        warmup = coordinator.submit_job(texts[:2], job_name="Benchmark Warmup", algorithm="round_robin", source="benchmark_warmup")
+        # Warm up model pipeline before timing
+        warmup = coordinator.submit_job(
+            texts[: min(len(texts), max(2, len(online)))],
+            job_name="Benchmark Warmup",
+            algorithm="round_robin",
+            source="benchmark_warmup",
+        )
         await _wait_for_job(coordinator, warmup["job_id"], timeout=60.0)
 
         for algo in modes:
-            sub = coordinator.submit_job(
-                texts,
-                job_name=f"Benchmark ({algo}, {len(online)}w, {len(texts)}t)",
-                algorithm=algo,
-                source="benchmark",
-            )
-            summary = await _wait_for_job(coordinator, sub["job_id"], timeout=180.0)
-            elapsed = summary.get("elapsed_seconds") or 0.001
+            trial_times: list[float] = []
+            trial_tps: list[float] = []
+            trial_avg_lat: list[float] = []
+            trial_p95_lat: list[float] = []
+            trial_failed = 0
+            trial_completed = 0
+            agg_dist: dict[str, int] = {}
+
+            for trial_idx in range(1, trials + 1):
+                sub = coordinator.submit_job(
+                    texts,
+                    job_name=f"Benchmark ({algo}, {len(online)}w, T{trial_idx}/{trials})",
+                    algorithm=algo,
+                    source="benchmark",
+                )
+                summary = await _wait_for_job(coordinator, sub["job_id"], timeout=180.0)
+                elapsed = float(summary.get("elapsed_seconds") or 0.001)
+                trial_times.append(elapsed)
+                trial_tps.append(float(summary.get("throughput_tps") or 0.0))
+                if summary.get("avg_latency_ms") is not None:
+                    trial_avg_lat.append(float(summary["avg_latency_ms"]))
+                if summary.get("p95_latency_ms") is not None:
+                    trial_p95_lat.append(float(summary["p95_latency_ms"]))
+                trial_failed += int(summary.get("failed_tasks", 0))
+                trial_completed += int(summary.get("completed_tasks", 0))
+                for wid, cnt in (summary.get("worker_distribution") or {}).items():
+                    agg_dist[wid] = agg_dist.get(wid, 0) + int(cnt)
+
+            mean_time = sum(trial_times) / len(trial_times)
+            mean_tps = sum(trial_tps) / len(trial_tps)
+            mean_lat = sum(trial_avg_lat) / len(trial_avg_lat) if trial_avg_lat else 0.0
+            mean_p95 = sum(trial_p95_lat) / len(trial_p95_lat) if trial_p95_lat else 0.0
             if baseline_time is None:
-                baseline_time = elapsed
+                baseline_time = mean_time
+            post_online = [w for w in coordinator.list_workers_enriched() if w["status"] == "online"]
+            host_m = coordinator._compute_host_metrics(post_online)
             results.append(
                 {
                     "label": f"{len(online)} Worker(s) — {algo.replace('_', ' ').title()}",
                     "workers": len(online),
                     "algorithm": algo,
+                    "trials": trials,
                     "dataset_size": len(texts),
-                    "total_time_s": elapsed,
-                    "throughput_tps": summary.get("throughput_tps") or 0.0,
-                    "avg_latency_ms": summary.get("avg_latency_ms") or 0.0,
-                    "speedup_ratio": round(baseline_time / elapsed, 3) if elapsed > 0 else 0.0,
-                    "completion_rate": round(100.0 * summary["completed_tasks"] / max(1, summary["total_tasks"]), 1),
-                    "worker_distribution": summary.get("worker_distribution", {}),
+                    "total_time_s": round(mean_time, 3),
+                    "throughput_tps": round(mean_tps, 2),
+                    "avg_latency_ms": round(mean_lat, 2),
+                    "p95_latency_ms": round(mean_p95, 2),
+                    "failed_tasks": trial_failed,
+                    "avg_cpu_percent": host_m["avg_cpu_percent"],
+                    "avg_ram_percent": host_m["avg_ram_percent"],
+                    "speedup_ratio": round(baseline_time / mean_time, 3) if mean_time > 0 else 0.0,
+                    "completion_rate": round(100.0 * trial_completed / max(1, len(texts) * trials), 1),
+                    "worker_distribution": agg_dist,
                 }
             )
 
+        host_env = coordinator._compute_host_metrics(online)
         env_info = {
             "online_workers": len(online),
-            "shared_physical_cpu": len({w["hostname"] for w in online}) == 1,
-            "total_logical_cores": sum(w["logical_cores"] for w in online),
-            "note": "Live cluster comparison across active workers using the same dataset and warmed-up ONNX model.",
+            "unique_hosts": host_env["unique_hosts"],
+            "shared_physical_cpu": host_env["shared_host"],
+            "total_logical_cores": host_env["total_cores"],
+            "trials": trials,
+            "note": f"Sequential warmed-up comparison ({trials} trial(s) per scheduler) across {len(online)} active worker(s) on {host_env['unique_hosts']} host(s).",
         }
         saved = coordinator.db.save_benchmark(
             dataset_name="sentiment_samples.csv",
@@ -493,7 +542,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         coordinator._emit_event(
             "info",
             "benchmark",
-            f"Completed live benchmark (#{saved['id']}) comparing {', '.join(modes)} on {len(online)} worker(s).",
+            f"Completed live benchmark (#{saved['id']}) comparing {', '.join(modes)} ({trials} trial(s)) on {len(online)} worker(s).",
             {"benchmark_id": saved["id"]},
         )
         return saved

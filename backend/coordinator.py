@@ -7,6 +7,7 @@ import socket
 import threading
 import time
 import uuid
+from collections import deque
 from typing import Any, Callable, Optional
 
 from backend.config import Settings
@@ -49,6 +50,12 @@ class Coordinator:
         self._monitor_thread: Optional[threading.Thread] = None
         self._local_ip = _detect_local_ip()
         self._dirty = threading.Event()
+        # Bounded real-time telemetry buffers (no unbounded memory growth)
+        self._telemetry_history: deque[dict[str, Any]] = deque(maxlen=3600)
+        self._recent_latencies: deque[tuple[float, float]] = deque(maxlen=500)
+        self._dispatch_pulses: deque[dict[str, Any]] = deque(maxlen=40)
+        self._last_completed_count: int = int(self.db.get_global_task_counts().get("completed", 0))
+        self._last_sample_ts: float = time.time()
         self._recover_previous_state()
 
     def _recover_previous_state(self) -> None:
@@ -135,8 +142,88 @@ class Coordinator:
         while not self._stop_event.wait(self.settings.monitor_interval):
             try:
                 self.check_health_and_leases()
+                self._record_telemetry_sample()
             except Exception as exc:
                 logger.exception("Monitor loop error: %s", exc)
+
+    def _compute_host_metrics(self, online_workers: list[dict[str, Any]]) -> dict[str, Any]:
+        hosts_map: dict[tuple[str, str], dict[str, Any]] = {}
+        for w in online_workers:
+            host_key = (
+                str(w.get("hostname", "")).strip().lower(),
+                str(w.get("ip_address", "")).strip().lower(),
+            )
+            prev = hosts_map.get(host_key)
+            if prev is None or float(w["last_heartbeat"]) >= float(prev["last_heartbeat"]):
+                hosts_map[host_key] = w
+        samples = list(hosts_map.values())
+        unique_hosts = len(samples)
+        total_cores = sum(h["logical_cores"] for h in samples)
+        total_ram_gb = round(sum(h["total_ram_gb"] for h in samples), 2)
+        ram_available_gb = round(sum(h["ram_available_gb"] for h in samples), 2)
+        if unique_hosts == 1:
+            avg_cpu = round(samples[0]["cpu_percent"], 1)
+            avg_ram = round(samples[0]["ram_percent"], 1)
+        elif unique_hosts > 1:
+            avg_cpu = round(sum(h["cpu_percent"] * h["logical_cores"] for h in samples) / total_cores, 1) if total_cores > 0 else 0.0
+            avg_ram = round(sum(h["ram_percent"] * h["total_ram_gb"] for h in samples) / total_ram_gb, 1) if total_ram_gb > 0 else 0.0
+        else:
+            avg_cpu = 0.0
+            avg_ram = 0.0
+        return {
+            "unique_hosts": unique_hosts,
+            "shared_host": unique_hosts == 1 and len(online_workers) > 1,
+            "total_cores": total_cores,
+            "total_ram_gb": total_ram_gb,
+            "ram_available_gb": ram_available_gb,
+            "avg_cpu_percent": avg_cpu,
+            "avg_ram_percent": avg_ram,
+        }
+
+    def _record_telemetry_sample(self) -> None:
+        now = time.time()
+        with self._lock:
+            workers = self.list_workers_enriched()
+            online = [w for w in workers if w["status"] == "online"]
+            host_m = self._compute_host_metrics(online)
+            counts = self.db.get_global_task_counts()
+            completed = int(counts.get("completed", 0))
+            dt = max(0.25, now - self._last_sample_ts)
+            delta_done = max(0, completed - self._last_completed_count)
+            tps = round(delta_done / dt, 2)
+            self._last_completed_count = completed
+            self._last_sample_ts = now
+
+            recent_window = [lat for ts, lat in self._recent_latencies if (now - ts) <= 60.0]
+            avg_lat: Optional[float] = None
+            p95_lat: Optional[float] = None
+            if recent_window:
+                avg_lat = round(sum(recent_window) / len(recent_window), 2)
+                s = sorted(recent_window)
+                p95_lat = round(s[min(len(s) - 1, int(round(0.95 * (len(s) - 1))))], 2)
+
+            self._telemetry_history.append(
+                {
+                    "timestamp": round(now, 2),
+                    "online_workers": len(online),
+                    "unique_hosts": host_m["unique_hosts"],
+                    "cpu_percent": host_m["avg_cpu_percent"],
+                    "ram_percent": host_m["avg_ram_percent"],
+                    "completed_total": completed,
+                    "running_tasks": int(counts.get("running", 0)),
+                    "pending_tasks": int(counts.get("pending", 0)),
+                    "retrying_tasks": int(counts.get("retrying", 0)),
+                    "failed_tasks": int(counts.get("failed", 0)),
+                    "throughput_tps": tps,
+                    "avg_latency_ms": avg_lat,
+                    "p95_latency_ms": p95_lat,
+                }
+            )
+
+    def get_metrics_history(self, range_seconds: int = 300) -> list[dict[str, Any]]:
+        cutoff = time.time() - max(10, min(3600, int(range_seconds)))
+        with self._lock:
+            return [p for p in self._telemetry_history if p["timestamp"] >= cutoff]
 
     # ------------------------------------------------------------------
     # Worker lifecycle
@@ -170,6 +257,9 @@ class Coordinator:
                 "cpu_percent": round(req.cpu_percent, 1),
                 "ram_percent": round(req.ram_percent, 1),
                 "ram_available_gb": round(req.ram_available_gb, 2),
+                "process_pid": req.process_pid,
+                "process_cpu_percent": round(req.process_cpu_percent, 1) if req.process_cpu_percent is not None else None,
+                "process_ram_mb": round(req.process_ram_mb, 1) if req.process_ram_mb is not None else None,
                 "active_tasks": 0,
                 "max_concurrency": req.max_concurrency,
                 "completed_tasks": existing["completed_tasks"] if existing else 0,
@@ -218,6 +308,8 @@ class Coordinator:
                 cpu_percent=round(req.cpu_percent, 1),
                 ram_percent=round(req.ram_percent, 1),
                 ram_available_gb=round(req.ram_available_gb, 2),
+                process_cpu_percent=round(req.process_cpu_percent, 1) if req.process_cpu_percent is not None else None,
+                process_ram_mb=round(req.process_ram_mb, 1) if req.process_ram_mb is not None else None,
                 active_tasks=req.active_tasks,
                 model_ready=req.model_ready,
                 timestamp=now,
@@ -438,6 +530,9 @@ class Coordinator:
             if assigned:
                 running_counts[wid] = running_counts.get(wid, 0) + 1
                 dispatched += 1
+                self._dispatch_pulses.append(
+                    {"task_id": task["task_id"], "worker_id": wid, "timestamp": round(now, 3)}
+                )
                 if task["state"] == "retrying":
                     self._emit_event(
                         "info",
@@ -507,6 +602,7 @@ class Coordinator:
 
             if outcome == "completed":
                 self.db.increment_worker_stats(req.worker_id, completed=True, latency_ms=req.execution_time_ms)
+                self._recent_latencies.append((now, float(req.execution_time_ms)))
                 if task:
                     job = self.db.get_job(task["job_id"])
                     if job and job["status"] in {"completed", "completed_with_errors", "failed"}:
@@ -563,6 +659,9 @@ class Coordinator:
                     "cpu_percent": float(w["cpu_percent"]),
                     "ram_percent": float(w["ram_percent"]),
                     "ram_available_gb": float(w["ram_available_gb"]),
+                    "process_pid": w.get("process_pid"),
+                    "process_cpu_percent": float(w["process_cpu_percent"]) if w.get("process_cpu_percent") is not None else None,
+                    "process_ram_mb": float(w["process_ram_mb"]) if w.get("process_ram_mb") is not None else None,
                     "active_tasks": active,
                     "max_concurrency": int(w["max_concurrency"]),
                     "completed_tasks": completed,
@@ -588,51 +687,16 @@ class Coordinator:
         recent_results = self.db.get_recent_results(limit=60)
         benchmarks = self.db.list_benchmarks(limit=5)
 
-        # Deduplicate workers sharing the same physical host so CPU cores, RAM,
-        # and host utilization are never double-counted in local multi-process mode.
-        hosts_map: dict[tuple[str, str], dict[str, Any]] = {}
-        for w in online_workers:
-            host_key = (
-                str(w.get("hostname", "")).strip().lower(),
-                str(w.get("ip_address", "")).strip().lower(),
-            )
-            prev = hosts_map.get(host_key)
-            if prev is None or float(w["last_heartbeat"]) >= float(prev["last_heartbeat"]):
-                hosts_map[host_key] = w
-        unique_host_samples = list(hosts_map.values())
-        unique_hosts = len(unique_host_samples)
-
-        total_cores = sum(h["logical_cores"] for h in unique_host_samples)
-        total_ram_gb = round(sum(h["total_ram_gb"] for h in unique_host_samples), 2)
-        ram_available_gb = round(sum(h["ram_available_gb"] for h in unique_host_samples), 2)
-        if unique_hosts == 1:
-            avg_cpu = round(unique_host_samples[0]["cpu_percent"], 1)
-            avg_ram = round(unique_host_samples[0]["ram_percent"], 1)
-        elif unique_hosts > 1:
-            avg_cpu = (
-                round(
-                    sum(h["cpu_percent"] * h["logical_cores"] for h in unique_host_samples) / total_cores,
-                    1,
-                )
-                if total_cores > 0
-                else 0.0
-            )
-            avg_ram = (
-                round(
-                    sum(h["ram_percent"] * h["total_ram_gb"] for h in unique_host_samples) / total_ram_gb,
-                    1,
-                )
-                if total_ram_gb > 0
-                else 0.0
-            )
-        else:
-            avg_cpu = 0.0
-            avg_ram = 0.0
+        host_m = self._compute_host_metrics(online_workers)
+        now = time.time()
         deployment_modes = sorted({w["deployment_mode"] for w in online_workers})
+        with self._lock:
+            recent_pulses = [p for p in self._dispatch_pulses if (now - p["timestamp"]) <= 4.0]
+            history_tail = list(self._telemetry_history)[-300:]
 
         return {
-            "timestamp": time.time(),
-            "uptime_seconds": round(time.time() - self._started_at, 1),
+            "timestamp": now,
+            "uptime_seconds": round(now - self._started_at, 1),
             "coordinator": {
                 "host": self.settings.effective_host(),
                 "port": self.settings.port,
@@ -648,13 +712,13 @@ class Coordinator:
             "summary": {
                 "online_workers": len(online_workers),
                 "total_workers": len(workers),
-                "unique_hosts": unique_hosts,
-                "shared_host": unique_hosts == 1 and len(online_workers) > 1,
-                "total_cores": total_cores,
-                "total_ram_gb": total_ram_gb,
-                "ram_available_gb": ram_available_gb,
-                "avg_cpu_percent": avg_cpu,
-                "avg_ram_percent": avg_ram,
+                "unique_hosts": host_m["unique_hosts"],
+                "shared_host": host_m["shared_host"],
+                "total_cores": host_m["total_cores"],
+                "total_ram_gb": host_m["total_ram_gb"],
+                "ram_available_gb": host_m["ram_available_gb"],
+                "avg_cpu_percent": host_m["avg_cpu_percent"],
+                "avg_ram_percent": host_m["avg_ram_percent"],
                 "tasks": task_counts,
             },
             "workers": workers,
@@ -662,4 +726,6 @@ class Coordinator:
             "recent_results": recent_results,
             "events": events,
             "benchmarks": benchmarks,
+            "telemetry_history": history_tail,
+            "dispatch_pulses": recent_pulses,
         }

@@ -1,0 +1,162 @@
+{
+  "created_at": 1798464687.735378,
+  "dataset_name": "sentiment_samples.csv",
+  "dataset_size": 120,
+  "model_name": "Xenova/distilbert-base-uncased-finetuned-sst-2-english (INT8 ONNX)",
+  "environment": {
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "total_ram_gb": 7.74,
+    "shared_physical_cpu": true,
+    "trials": 3,
+    "workers_tested": [
+      1,
+      2,
+      3
+    ],
+    "note": "All 120 validated CSV entries, warmed up, 3 trials each across 1, 2, and 3 local worker processes."
+  },
+  "results": [
+    {
+      "label": "1 Worker (Baseline) \u00b7 n=120",
+      "config": "1 Worker (Baseline)",
+      "workers": 1,
+      "algorithm": "round_robin",
+      "dataset_size": 120,
+      "trials": 3,
+      "trial_times_s": [
+        2.101,
+        2.999,
+        2.752
+      ],
+      "total_time_s": 2.617,
+      "total_time_std_s": 0.464,
+      "throughput_tps": 46.91,
+      "avg_latency_ms": 10.66,
+      "p95_latency_ms": 15.51,
+      "avg_cpu_percent": 49.3,
+      "peak_ram_percent": 90.4,
+      "peak_ram_used_gb": 7.0,
+      "failed_tasks": 0,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w1": 360
+      },
+      "speedup_ratio": 1.0
+    },
+    {
+      "label": "2 Workers \u2014 Round Robin \u00b7 n=120",
+      "config": "2 Workers \u2014 Round Robin",
+      "workers": 2,
+      "algorithm": "round_robin",
+      "dataset_size": 120,
+      "trials": 3,
+      "trial_times_s": [
+        1.559,
+        1.894,
+        1.944
+      ],
+      "total_time_s": 1.799,
+      "total_time_std_s": 0.209,
+      "throughput_tps": 67.35,
+      "avg_latency_ms": 12.99,
+      "p95_latency_ms": 18.28,
+      "avg_cpu_percent": 51.3,
+      "peak_ram_percent": 90.3,
+      "peak_ram_used_gb": 6.99,
+      "failed_tasks": 0,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w2": 180,
+        "bench-w1": 180
+      },
+      "speedup_ratio": 1.455
+    },
+    {
+      "label": "2 Workers \u2014 Resource Aware \u00b7 n=120",
+      "config": "2 Workers \u2014 Resource Aware",
+      "workers": 2,
+      "algorithm": "resource_aware",
+      "dataset_size": 120,
+      "trials": 3,
+      "trial_times_s": [
+        1.656,
+        1.551,
+        1.781
+      ],
+      "total_time_s": 1.663,
+      "total_time_std_s": 0.115,
+      "throughput_tps": 72.4,
+      "avg_latency_ms": 12.16,
+      "p95_latency_ms": 16.61,
+      "avg_cpu_percent": 47.4,
+      "peak_ram_percent": 88.7,
+      "peak_ram_used_gb": 6.87,
+      "failed_tasks": 0,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w1": 180,
+        "bench-w2": 180
+      },
+      "speedup_ratio": 1.574
+    },
+    {
+      "label": "3 Workers \u2014 Round Robin \u00b7 n=120",
+      "config": "3 Workers \u2014 Round Robin",
+      "workers": 3,
+      "algorithm": "round_robin",
+      "dataset_size": 120,
+      "trials": 3,
+      "trial_times_s": [
+        1.506,
+        1.533,
+        1.684
+      ],
+      "total_time_s": 1.574,
+      "total_time_std_s": 0.096,
+      "throughput_tps": 76.42,
+      "avg_latency_ms": 15.24,
+      "p95_latency_ms": 20.18,
+      "avg_cpu_percent": 56.6,
+      "peak_ram_percent": 89.1,
+      "peak_ram_used_gb": 6.9,
+      "failed_tasks": 0,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w2": 120,
+        "bench-w3": 119,
+        "bench-w1": 121
+      },
+      "speedup_ratio": 1.663
+    },
+    {
+      "label": "3 Workers \u2014 Resource Aware \u00b7 n=120",
+      "config": "3 Workers \u2014 Resource Aware",
+      "workers": 3,
+      "algorithm": "resource_aware",
+      "dataset_size": 120,
+      "trials": 3,
+      "trial_times_s": [
+        1.533,
+        1.476,
+        1.683
+      ],
+      "total_time_s": 1.564,
+      "total_time_std_s": 0.107,
+      "throughput_tps": 76.97,
+      "avg_latency_ms": 15.66,
+      "p95_latency_ms": 20.49,
+      "avg_cpu_percent": 62.0,
+      "peak_ram_percent": 88.7,
+      "peak_ram_used_gb": 6.86,
+      "failed_tasks": 0,
+      "completion_rate": 100.0,
+      "worker_distribution": {
+        "bench-w3": 120,
+        "bench-w2": 119,
+        "bench-w1": 121
+      },
+      "speedup_ratio": 1.673
+    }
+  ]
+}

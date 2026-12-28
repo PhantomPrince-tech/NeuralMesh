@@ -44,6 +44,9 @@ class WorkerRegisterRequest(BaseModel):
     cpu_percent: float = Field(ge=0, le=100)
     ram_percent: float = Field(ge=0, le=100)
     ram_available_gb: float = Field(ge=0, le=16384)
+    process_pid: Optional[int] = Field(default=None, ge=0)
+    process_cpu_percent: Optional[float] = Field(default=None, ge=0, le=100)
+    process_ram_mb: Optional[float] = Field(default=None, ge=0)
     max_concurrency: int = Field(default=1, ge=1, le=64)
     model_name: str = Field(default="distilbert-sst2-onnx-int8", max_length=128)
     model_ready: bool = Field(default=True)
@@ -55,6 +58,8 @@ class WorkerHeartbeatRequest(BaseModel):
     cpu_percent: float = Field(ge=0, le=100)
     ram_percent: float = Field(ge=0, le=100)
     ram_available_gb: float = Field(ge=0, le=16384)
+    process_cpu_percent: Optional[float] = Field(default=None, ge=0, le=100)
+    process_ram_mb: Optional[float] = Field(default=None, ge=0)
     active_tasks: int = Field(ge=0, le=1024)
     model_ready: bool = Field(default=True)
 
@@ -111,6 +116,9 @@ class WorkerInfo(BaseModel):
     cpu_percent: float
     ram_percent: float
     ram_available_gb: float
+    process_pid: Optional[int] = None
+    process_cpu_percent: Optional[float] = None
+    process_ram_mb: Optional[float] = None
     active_tasks: int
     max_concurrency: int
     completed_tasks: int

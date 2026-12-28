@@ -280,12 +280,18 @@ def run_controlled_test(
         env["PYTHONPATH"] = str(PROJECT_ROOT)
         popen_kwargs: dict = {
             "cwd": victim_cwd,
+            "stdin": subprocess.DEVNULL,
             "stdout": log_file,
             "stderr": subprocess.STDOUT,
             "env": env,
+            "close_fds": True,
         }
         if os.name == "nt":
-            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+            popen_kwargs["creationflags"] = (
+                subprocess.DETACHED_PROCESS
+                | subprocess.CREATE_NEW_PROCESS_GROUP
+                | subprocess.CREATE_NO_WINDOW
+            )
         else:
             popen_kwargs["start_new_session"] = True
 

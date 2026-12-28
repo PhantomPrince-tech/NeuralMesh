@@ -109,6 +109,9 @@ class NeuralMeshWorker:
             "cpu_percent": metrics["cpu_percent"],
             "ram_percent": metrics["ram_percent"],
             "ram_available_gb": metrics["ram_available_gb"],
+            "process_pid": metrics["process_pid"],
+            "process_cpu_percent": metrics["process_cpu_percent"],
+            "process_ram_mb": metrics["process_ram_mb"],
             "max_concurrency": self.max_concurrency,
             "model_name": self.engine.model_name,
             "model_ready": self.engine.is_ready,
@@ -146,6 +149,8 @@ class NeuralMeshWorker:
                 "cpu_percent": metrics["cpu_percent"],
                 "ram_percent": metrics["ram_percent"],
                 "ram_available_gb": metrics["ram_available_gb"],
+                "process_cpu_percent": metrics["process_cpu_percent"],
+                "process_ram_mb": metrics["process_ram_mb"],
                 "active_tasks": self._get_active(),
                 "model_ready": self.engine.is_ready,
             }

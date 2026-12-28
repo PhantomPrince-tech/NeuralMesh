@@ -2,14 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --nm-bg: #f8fafc;
+  --nm-surface: #ffffff;
+  --nm-surface-muted: #f1f5f9;
+  --nm-border: #cbd5e1;
+  --nm-border-subtle: #e2e8f0;
+  --nm-text: #0f172a;
+  --nm-text-secondary: #475569;
+  --nm-text-muted: #64748b;
+  --nm-blue: #2563eb;
+  --nm-blue-soft: #eff6ff;
+  --nm-purple: #7c3aed;
+  --nm-purple-soft: #f5f3ff;
+  --nm-success: #10b981;
+  --nm-warning: #f59e0b;
+  --nm-error: #ef4444;
+  --nm-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+  --nm-bg: #0b1120;
+  --nm-surface: #111827;
+  --nm-surface-muted: #1e293b;
+  --nm-border: #1f2937;
+  --nm-text: #f8fafc;
+  --nm-text-secondary: #94a3b8;
+  --nm-text-muted: #64748b;
+  --nm-blue: #3b82f6;
+  --nm-blue-soft: rgba(59, 130, 246, 0.14);
+  --nm-purple: #8b5cf6;
+  --nm-purple-soft: rgba(139, 92, 246, 0.14);
+  --nm-success: #10b981;
+  --nm-warning: #f59e0b;
+  --nm-error: #ef4444;
+  --nm-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 @layer base {
-  body {
-    background-color: #050811;
-    background-image:
-      radial-gradient(ellipse 80% 45% at 20% 0%, rgba(139, 92, 246, 0.10), transparent 60%),
-      radial-gradient(ellipse 70% 40% at 85% 0%, rgba(34, 211, 238, 0.08), transparent 55%);
+  html, body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--nm-bg);
+    color: var(--nm-text);
     min-height: 100vh;
-    color: #e2e8f0;
+    -webkit-font-smoothing: antialiased;
   }
 
   ::-webkit-scrollbar {
@@ -17,21 +53,56 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #080e1c;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1b2b4b;
+    background: #cbd5e1;
     border-radius: 999px;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #2b4270;
+  .dark ::-webkit-scrollbar-thumb {
+    background: #334155;
   }
 }
 
-.panel {
-  @apply bg-navy-900/90 border border-slate-800/80 rounded-xl shadow-lg shadow-black/25;
+.nm-card {
+  background-color: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  border-radius: 14px;
+  box-shadow: var(--nm-shadow);
 }
 
-.badge {
-  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium tracking-wide;
+.nm-badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-tight;
+}
+
+.nm-input {
+  background-color: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  color: var(--nm-text);
+  @apply rounded-lg px-3 py-2 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15;
+}
+
+.nm-btn-secondary {
+  background-color: var(--nm-surface);
+  border: 1px solid var(--nm-border);
+  color: var(--nm-text);
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition hover:bg-slate-50 dark:hover:bg-slate-800;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes nm-packet-flow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nm-edge-active {
+  stroke-dasharray: 6 6;
+  animation: nm-packet-flow 1s linear infinite;
 }
