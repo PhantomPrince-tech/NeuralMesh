@@ -71,6 +71,7 @@ def test_e2e_distributed_inference_and_failover(tmp_path: Path) -> None:
                         "--mode",
                         "local-multi-process",
                     ],
+                    stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     cwd=str(PROJECT_ROOT),

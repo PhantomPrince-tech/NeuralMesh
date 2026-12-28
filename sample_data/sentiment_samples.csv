@@ -17,7 +17,7 @@ id,category,expected_sentiment,text
 16,hardware,NEGATIVE,Two keys started double-typing after only ten days of normal office use.
 17,media,POSITIVE,An outstanding documentary that explains distributed systems in a deeply engaging way.
 18,media,NEGATIVE,The plot drags endlessly and the audio mix makes dialogue nearly impossible to hear.
-19,food,POSITIVE,Fresh ingredients, generous portions, and genuinely attentive service made dinner wonderful.
+19,food,POSITIVE,"Fresh ingredients, generous portions, and genuinely attentive service made dinner wonderful."
 20,food,NEGATIVE,The soup arrived lukewarm and the order was missing two items we paid for.
 21,cloud,POSITIVE,Automatic failover reassigned every interrupted task to healthy nodes seamlessly.
 22,cloud,NEGATIVE,Heartbeat monitoring failed to detect the dead worker until the entire batch stalled.
@@ -46,7 +46,7 @@ id,category,expected_sentiment,text
 45,service,POSITIVE,Transparent status updates during maintenance earned our entire team's trust.
 46,service,NEGATIVE,Billing auto-renewed at double the agreed rate with zero prior email notice.
 47,ai,POSITIVE,Warming up the inference session eliminated cold-start spikes from our benchmarks.
-48,ai,NEGATIVE,Without model caching, every worker wasted minutes redownloading weights on restart.
+48,ai,NEGATIVE,"Without model caching, every worker wasted minutes redownloading weights on restart."
 49,software,POSITIVE,WebSocket live updates feel instant and never freeze the browser UI.
 50,software,NEGATIVE,The dashboard displays stale metrics until you manually refresh the whole page.
 51,ecommerce,POSITIVE,Great value for the price and the warranty coverage is clearly explained.
@@ -58,7 +58,7 @@ id,category,expected_sentiment,text
 57,media,POSITIVE,Insightful engineering postmortem with honest numbers and reproducible charts.
 58,media,NEGATIVE,Clickbait headline overpromised breakthroughs that never appeared in the article.
 59,food,POSITIVE,Warm hospitality and aromatic spices made this our new favorite neighborhood spot.
-60,food,NEGATIVE,Tables were sticky, music was deafening, and service felt completely rushed.
+60,food,NEGATIVE,"Tables were sticky, music was deafening, and service felt completely rushed."
 61,cloud,POSITIVE,SQLite WAL mode persisted thousands of task updates reliably without lock errors.
 62,cloud,NEGATIVE,Duplicate result submissions corrupted the final summary report totals.
 63,product,POSITIVE,Lightweight design slips right into my backpack without weighing down my commute.
@@ -71,7 +71,7 @@ id,category,expected_sentiment,text
 70,software,NEGATIVE,Cluttered layout with distracting animations slows down older laptops noticeably.
 71,ecommerce,POSITIVE,Tracking notifications updated accurately at every step from warehouse to doorstep.
 72,ecommerce,NEGATIVE,Tracking claimed it was delivered yesterday but nothing ever showed up.
-73,developer,POSITIVE,One-click startup launched the coordinator, dashboard, and all workers cleanly.
+73,developer,POSITIVE,"One-click startup launched the coordinator, dashboard, and all workers cleanly."
 74,developer,NEGATIVE,Stopping the demo killed unrelated Python processes running on my workstation.
 75,hardware,POSITIVE,Fast NVMe storage makes project builds and large CSV imports nearly instantaneous.
 76,hardware,NEGATIVE,The USB hub disconnects external drives whenever all ports are occupied.
@@ -87,7 +87,7 @@ id,category,expected_sentiment,text
 86,service,NEGATIVE,They closed my bug report as resolved without actually shipping any fix.
 87,ai,POSITIVE,DistilBERT quantized to INT8 runs smoothly across modest consumer laptops.
 88,ai,NEGATIVE,Requiring expensive GPU clusters makes simple text classification needlessly costly.
-89,software,POSITIVE,Downloadable CSV reports include confidence scores, worker IDs, and latencies.
+89,software,POSITIVE,"Downloadable CSV reports include confidence scores, worker IDs, and latencies."
 90,software,NEGATIVE,Exported spreadsheets opened with broken encoding and mangled punctuation.
 91,ecommerce,POSITIVE,Helpful comparison specs made choosing the right model quick and stress-free.
 92,ecommerce,NEGATIVE,Checkout crashed three times before finally double-charging my debit card.
@@ -97,7 +97,7 @@ id,category,expected_sentiment,text
 96,hardware,NEGATIVE,Constant thermal throttling ruins performance during prolonged batch runs.
 97,media,POSITIVE,A genuinely inspiring open-source project built with clarity and engineering rigor.
 98,media,NEGATIVE,Abandoned repository with hundreds of unanswered issues and broken links.
-99,food,POSITIVE,Homemade pasta cooked perfectly al dente with a bright, garlicky tomato sauce.
+99,food,POSITIVE,"Homemade pasta cooked perfectly al dente with a bright, garlicky tomato sauce."
 100,food,NEGATIVE,Cold fries and soggy bread completely spoiled what looked like a great meal.
 101,cloud,POSITIVE,Graceful shutdown flushed every pending state transition cleanly to disk.
 102,cloud,NEGATIVE,Force-quitting left orphaned lock files that prevented the server from restarting.

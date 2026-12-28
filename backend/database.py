@@ -114,6 +114,17 @@ class Database:
             """
         )
         self._conn.commit()
+        existing_cols = {
+            row["name"] for row in self._conn.execute("PRAGMA table_info(workers)").fetchall()
+        }
+        for col, ddl in (
+            ("process_pid", "INTEGER"),
+            ("process_cpu_percent", "REAL"),
+            ("process_ram_mb", "REAL"),
+        ):
+            if col not in existing_cols:
+                self._conn.execute(f"ALTER TABLE workers ADD COLUMN {col} {ddl}")
+        self._conn.commit()
 
     def close(self) -> None:
         with self._lock:
@@ -126,11 +137,13 @@ class Database:
                 INSERT INTO workers (
                     worker_id, hostname, ip_address, platform, status,
                     logical_cores, total_ram_gb, cpu_percent, ram_percent, ram_available_gb,
+                    process_pid, process_cpu_percent, process_ram_mb,
                     active_tasks, max_concurrency, completed_tasks, failed_tasks, total_latency_ms,
                     model_name, model_ready, deployment_mode, last_heartbeat, connected_at, disconnected_at
                 ) VALUES (
                     :worker_id, :hostname, :ip_address, :platform, :status,
                     :logical_cores, :total_ram_gb, :cpu_percent, :ram_percent, :ram_available_gb,
+                    :process_pid, :process_cpu_percent, :process_ram_mb,
                     :active_tasks, :max_concurrency, :completed_tasks, :failed_tasks, :total_latency_ms,
                     :model_name, :model_ready, :deployment_mode, :last_heartbeat, :connected_at, :disconnected_at
                 )
@@ -144,6 +157,9 @@ class Database:
                     cpu_percent = excluded.cpu_percent,
                     ram_percent = excluded.ram_percent,
                     ram_available_gb = excluded.ram_available_gb,
+                    process_pid = excluded.process_pid,
+                    process_cpu_percent = excluded.process_cpu_percent,
+                    process_ram_mb = excluded.process_ram_mb,
                     active_tasks = excluded.active_tasks,
                     max_concurrency = excluded.max_concurrency,
                     model_name = excluded.model_name,
@@ -165,6 +181,8 @@ class Database:
         active_tasks: int,
         model_ready: bool,
         timestamp: float,
+        process_cpu_percent: Optional[float] = None,
+        process_ram_mb: Optional[float] = None,
     ) -> None:
         with self._lock:
             self._conn.execute(
@@ -174,13 +192,25 @@ class Database:
                     cpu_percent = ?,
                     ram_percent = ?,
                     ram_available_gb = ?,
+                    process_cpu_percent = COALESCE(?, process_cpu_percent),
+                    process_ram_mb = COALESCE(?, process_ram_mb),
                     active_tasks = ?,
                     model_ready = ?,
                     last_heartbeat = ?,
                     disconnected_at = NULL
                 WHERE worker_id = ?
                 """,
-                (cpu_percent, ram_percent, ram_available_gb, active_tasks, int(model_ready), timestamp, worker_id),
+                (
+                    cpu_percent,
+                    ram_percent,
+                    ram_available_gb,
+                    process_cpu_percent,
+                    process_ram_mb,
+                    active_tasks,
+                    int(model_ready),
+                    timestamp,
+                    worker_id,
+                ),
             )
             self._conn.commit()
 
@@ -511,16 +541,19 @@ class Database:
             for job in jobs:
                 job_id = job["job_id"]
                 rows = self._conn.execute(
-                    "SELECT state, worker_id, execution_time_ms FROM tasks WHERE job_id = ?",
+                    "SELECT state, worker_id, execution_time_ms, attempts FROM tasks WHERE job_id = ?",
                     (job_id,),
                 ).fetchall()
                 counts = {"pending": 0, "running": 0, "retrying": 0, "completed": 0, "failed": 0}
                 dist: dict[str, int] = {}
                 latencies: list[float] = []
+                retry_count = 0
                 for r in rows:
                     s = r["state"]
                     if s in counts:
                         counts[s] += 1
+                    if int(r["attempts"] or 0) > 1:
+                        retry_count += int(r["attempts"]) - 1
                     if r["worker_id"] and s == "completed":
                         dist[r["worker_id"]] = dist.get(r["worker_id"], 0) + 1
                     if s == "completed" and r["execution_time_ms"] is not None:
@@ -538,6 +571,11 @@ class Database:
                         throughput = counts["completed"] / elapsed
 
                 avg_latency = (sum(latencies) / len(latencies)) if latencies else None
+                p95_latency: Optional[float] = None
+                if latencies:
+                    sorted_lat = sorted(latencies)
+                    idx = min(len(sorted_lat) - 1, int(round(0.95 * (len(sorted_lat) - 1))))
+                    p95_latency = sorted_lat[idx]
                 summaries.append(
                     {
                         "job_id": job_id,
@@ -551,12 +589,14 @@ class Database:
                         "retrying_tasks": counts["retrying"],
                         "completed_tasks": counts["completed"],
                         "failed_tasks": counts["failed"],
+                        "retry_count": retry_count,
                         "created_at": job["created_at"],
                         "started_at": job["started_at"],
                         "completed_at": job["completed_at"],
                         "elapsed_seconds": round(elapsed, 3) if elapsed is not None else None,
                         "throughput_tps": round(throughput, 2) if throughput is not None else None,
                         "avg_latency_ms": round(avg_latency, 2) if avg_latency is not None else None,
+                        "p95_latency_ms": round(p95_latency, 2) if p95_latency is not None else None,
                         "worker_distribution": dist,
                     }
                 )

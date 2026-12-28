@@ -26,6 +26,7 @@ def _spawn(cmd: list[str], cwd: Path, log_name: str, env: dict[str, str]) -> sub
     log_file = log_path.open("w", encoding="utf-8")
     kwargs: dict = {
         "cwd": str(cwd),
+        "stdin": subprocess.DEVNULL,
         "stdout": log_file,
         "stderr": subprocess.STDOUT,
         "env": env,
